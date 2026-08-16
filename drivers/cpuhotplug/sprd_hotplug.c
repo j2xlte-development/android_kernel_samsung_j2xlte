@@ -247,7 +247,7 @@ static void __cpuinit sprd_plugin_one_cpu_ss(struct work_struct *work)
 	if (num_online_cpus() < g_sd_tuners->cpu_num_limit) {
 		cpuid = cpumask_next_zero(0, cpu_online_mask);
 		if (!g_sd_tuners->cpu_hotplug_disable) {
-			pr_info("!!  we gonna plugin cpu%d  !!\n", cpuid);
+			pr_debug("plugin cpu%d\n", cpuid);
 			cpu_up(cpuid);
 		}
 	}
@@ -263,7 +263,7 @@ static void sprd_unplug_one_cpu_ss()
 	if (num_online_cpus() > 1) {
 		if (!g_sd_tuners->cpu_hotplug_disable) {
 			cpuid = cpumask_next(0, cpu_online_mask);
-			pr_info("!!  we gonna unplug cpu%d  !!\n",cpuid);
+			pr_debug("unplug cpu%d\n", cpuid);
 			cpu_down(cpuid);
 		}
 	}
@@ -283,7 +283,7 @@ static void sprd_unplug_cpus(struct work_struct *work)
 		for_each_online_cpu(cpu) {
 			if (0 == cpu)
 				continue;
-			pr_info("!!  all gonna unplug cpu%d  !!\n", cpu);
+			pr_debug("all unplug cpu%d\n", cpu);
 			cpu_down(cpu);
 			if (--be_offline_num <= 0)
 				break;
@@ -304,8 +304,7 @@ static void sprd_plugin_cpus(struct work_struct *work)
 		be_online_num = max_num - num_online_cpus();
 		for_each_possible_cpu(cpu) {
 			if (!cpu_online(cpu)) {
-				pr_info("!! all gonna plugin cpu%d  !!\n",
-						cpu);
+				pr_debug("all plugin cpu%d\n", cpu);
 				cpu_up(cpu);
 				if (--be_online_num <= 0)
 					break;
