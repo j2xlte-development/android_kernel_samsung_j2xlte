@@ -25,6 +25,7 @@
 
 #define CPU_HOTPLUG_BOOT_DONE_TIME	(50 * HZ)
 #define SPRD_HOTPLUG_SCHED_PERIOD_TIME	(40)
+#define SPRD_HOTPLUG_MIN_ONLINE_TIME	(1 * HZ)
 
 static DEFINE_MUTEX(cpu_num_min_limit_lock);
 static LIST_HEAD(cpu_num_min_limit_requests);
@@ -50,6 +51,7 @@ static struct delayed_work plugin_work;
 static struct delayed_work unplug_work;
 static struct work_struct plugin_request_work;
 static struct work_struct unplug_request_work;
+static unsigned long last_cpu_up;
 
 u64 g_prev_cpu_wall[4] = {0};
 u64 g_prev_cpu_idle[4] = {0};
@@ -248,21 +250,39 @@ static void __cpuinit sprd_plugin_one_cpu_ss(struct work_struct *work)
 		cpuid = cpumask_next_zero(0, cpu_online_mask);
 		if (!g_sd_tuners->cpu_hotplug_disable) {
 			pr_debug("plugin cpu%d\n", cpuid);
-			cpu_up(cpuid);
+			if (!cpu_up(cpuid))
+				last_cpu_up = jiffies;
 		}
 	}
 #endif
 	return;
 }
 
-static void sprd_unplug_one_cpu_ss()
+static void sprd_unplug_one_cpu_ss(struct work_struct *work)
 {
+	unsigned int cpu;
 	unsigned int cpuid = 0;
 
 #ifdef CONFIG_HOTPLUG_CPU
+	if (!g_sd_tuners)
+		return;
+
+	if (num_online_cpus() <= min(g_sd_tuners->cpu_num_min_limit,
+				     g_sd_tuners->cpu_num_limit))
+		return;
+
+	if (time_before(jiffies, last_cpu_up + SPRD_HOTPLUG_MIN_ONLINE_TIME))
+		return;
+
 	if (num_online_cpus() > 1) {
 		if (!g_sd_tuners->cpu_hotplug_disable) {
-			cpuid = cpumask_next(0, cpu_online_mask);
+			for_each_online_cpu(cpu) {
+				if (cpu > cpuid)
+					cpuid = cpu;
+			}
+			if (!cpuid)
+				return;
+
 			pr_debug("unplug cpu%d\n", cpuid);
 			cpu_down(cpuid);
 		}
@@ -305,7 +325,8 @@ static void sprd_plugin_cpus(struct work_struct *work)
 		for_each_possible_cpu(cpu) {
 			if (!cpu_online(cpu)) {
 				pr_debug("all plugin cpu%d\n", cpu);
-				cpu_up(cpu);
+				if (!cpu_up(cpu))
+					last_cpu_up = jiffies;
 				if (--be_online_num <= 0)
 					break;
 			}
