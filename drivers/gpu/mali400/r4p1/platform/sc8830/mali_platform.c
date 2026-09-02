@@ -544,7 +544,7 @@ static void gpu_dfs_context_init(void)
 	i=freq_search(gpu_dfs_ctx.dfs_freq_list,gpu_dfs_ctx.freq_list_len,GPU_MAX_FREQ);
 	if(i<0)
 	{
-		pr_err("invalid GPU_MAX_FREQ:%d\n",GPU_MIN_FREQ);
+		pr_err("invalid GPU_MAX_FREQ:%d\n",GPU_MAX_FREQ);
 		gpu_dfs_ctx.gpu_max_freq_p=gpu_dfs_ctx.dfs_freq_list[0];
 	}
 	else
@@ -675,6 +675,14 @@ int  mali_power_initialize(struct platform_device *pdev)
 	}
 #endif
 	udelay(100);
+
+	/* Populate DVFS from actual parent rates reported by CCF. */
+	for (i = 0; i < gpu_clk_num; i++) {
+		unsigned long rate = clk_get_rate(gpu_clk_src[i].clk_src);
+
+		if (rate)
+			gpu_clk_src[i].freq = rate / 1000;
+	}
 
 	gpu_dfs_context_init();
 	gpufreq_limit_init();
