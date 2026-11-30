@@ -111,6 +111,10 @@ obj-$(CONFIG_MALI400) := mali.o
 mali-y += platform/sc8830/mali_platform.o
 ccflags-y += -I$(src)/platform/sc8830
 
+# Same flags the vendor out-of-tree build sets when MALI_PLATFORM is given:
+# the platform file provides the DT resource/clock initialisation.
+ccflags-y += -DMALI_FAKE_PLATFORM_DEVICE=1
+
 ccflags-y += -I$(src)/linux/license/gpl
 
 # Set up our defines, which will be passed to gcc
