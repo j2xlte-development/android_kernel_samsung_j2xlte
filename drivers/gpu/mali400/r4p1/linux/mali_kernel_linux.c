@@ -219,7 +219,9 @@ static struct mali_gpu_device_data mali_gpu_data =
 };
 
 
-const struct of_device_id gpu_ids[] __initconst = {
+const struct of_device_id gpu_ids[] = {
+	{ .compatible = "arm,mali-400", .data = (void *)&mali_gpu_data, },
+	{ .compatible = "arm,mali-utgard", .data = (void *)&mali_gpu_data, },
 	{ .compatible = "sprd,mali-utgard", .data = (void *)&mali_gpu_data, },
 	{},
 };

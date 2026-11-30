@@ -26,16 +26,10 @@
 #include <linux/mali/mali_utgard.h>
 #include "mali_kernel_linux.h"
 
-#ifdef CONFIG_64BIT
 #include <soc/sprd/irqs.h>
+#include <soc/sprd/hardware.h>
 #include <soc/sprd/sci.h>
 #include <soc/sprd/sci_glb_regs.h>
-#else
-#include <mach/irqs.h>
-#include <mach/hardware.h>
-#include <mach/sci.h>
-#include <mach/sci_glb_regs.h>
-#endif
 #include <linux/workqueue.h>
 #include <linux/semaphore.h>
 #include "mali_kernel_common.h"
@@ -602,12 +596,16 @@ int  mali_power_initialize(struct platform_device *pdev)
 #ifdef CONFIG_OF
 	struct device_node *np;
 
-	np = of_find_matching_node(NULL, gpu_ids);
+	np = (pdev && pdev->dev.of_node) ? pdev->dev.of_node : of_find_matching_node(NULL, gpu_ids);
 	if(!np) {
 		return -1;
 	}
-	gpu_dfs_ctx.gpu_clock = of_clk_get(np, 1);
-	gpu_dfs_ctx.gpu_clock_i = of_clk_get(np, 0);
+	gpu_dfs_ctx.gpu_clock = of_clk_get_by_name(np, "clk_gpu");
+	if (IS_ERR(gpu_dfs_ctx.gpu_clock))
+		gpu_dfs_ctx.gpu_clock = of_clk_get(np, 1);
+	gpu_dfs_ctx.gpu_clock_i = of_clk_get_by_name(np, "clk_gpu_axi");
+	if (IS_ERR(gpu_dfs_ctx.gpu_clock_i))
+		gpu_dfs_ctx.gpu_clock_i = of_clk_get(np, 0);
 #ifdef CONFIG_ARCH_SCX30G
 /*tshark 28nm*/
 	gpu_clk_src[0].clk_src = of_clk_get(np, 7);
@@ -618,12 +616,11 @@ int  mali_power_initialize(struct platform_device *pdev)
 	gpu_clk_src[5].clk_src = of_clk_get(np, 2);
 #elif defined (CONFIG_ARCH_SCX35L)
 /*sharkl 28nm*/
-	gpu_clk_src[0].clk_src = of_clk_get(np, 7);
-	gpu_clk_src[1].clk_src = of_clk_get(np, 6);
-	gpu_clk_src[2].clk_src = of_clk_get(np, 5);
-	gpu_clk_src[3].clk_src = of_clk_get(np, 4);
-	gpu_clk_src[4].clk_src = of_clk_get(np, 3);
-	gpu_clk_src[5].clk_src = of_clk_get(np, 2);
+	for (i = 0; i < gpu_clk_num; i++) {
+		gpu_clk_src[i].clk_src = of_clk_get_by_name(np, gpu_clk_src[i].name);
+		if (IS_ERR(gpu_clk_src[i].clk_src))
+			gpu_clk_src[i].clk_src = clk_get(NULL, gpu_clk_src[i].name);
+	}
 #else
 /*shark 40nm*/
 	gpu_clk_src[0].clk_src = of_clk_get(np, 4);
@@ -631,17 +628,17 @@ int  mali_power_initialize(struct platform_device *pdev)
 	gpu_clk_src[2].clk_src = of_clk_get(np, 2);
 #endif
 
-	if (!gpu_dfs_ctx.gpu_clock) {
+	if (IS_ERR(gpu_dfs_ctx.gpu_clock)) {
 		printk ("%s, cant get gpu_clock\n", __FUNCTION__);
 		return -1;
 		}
-	if (!gpu_dfs_ctx.gpu_clock_i) {
+	if (IS_ERR(gpu_dfs_ctx.gpu_clock_i)) {
 		printk ("%s, cant get gpu_clock_i\n", __FUNCTION__);
 		return -1;
 	}
 	for(i=0;i<gpu_clk_num;i++)
 	{
-		if (!gpu_clk_src[i].clk_src) {
+		if (IS_ERR(gpu_clk_src[i].clk_src)) {
 			printk ("%s, cant get %s\n", __FUNCTION__,gpu_clk_src[i].name);
 			return -1;
 		}
@@ -984,7 +981,7 @@ static inline void mali_set_div(int clock_div)
 static inline void mali_set_freq(u32 gpu_freq)
 {
 	MALI_DEBUG_PRINT(3,("GPU_DFS gpu_freq select %u\n",gpu_freq));
-	sci_glb_write(REG_GPU_APB_APB_CLK_CTRL,BITS_CLK_GPU_SEL(gpu_freq),BITS_CLK_GPU_SEL(3));
+	sci_glb_write(REG_GPU_APB_APB_CLK_CTRL,BITS_CLK_GPU_SEL(gpu_freq),BITS_CLK_GPU_SEL(7));
 	return;
 }
 
