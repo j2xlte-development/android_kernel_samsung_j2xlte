@@ -2175,11 +2175,13 @@ static struct cfg80211_ops sprdwl_cfg80211_ops = {
 	.stop_p2p_device = sprdwl_cfg80211_stop_p2p_device,
 	.set_mac_acl = sprdwl_cfg80211_set_mac_acl,
 	.update_ft_ies = sprdwl_cfg80211_update_ft_ies,
+#if 0 /* not available in the 3.10 cfg80211 API */
 	.set_qos_map = sprdwl_cfg80211_set_qos_map,
 	.add_tx_ts = sprdwl_cfg80211_add_tx_ts,
 	.del_tx_ts = sprdwl_cfg80211_del_tx_ts,
 	.tdls_channel_switch = sprdwl_cfg80211_tdls_chan_switch,
 	.tdls_cancel_channel_switch = sprdwl_cfg80211_tdls_cancel_chan_switch,
+#endif
 };
 
 static void sprdwl_reg_notify(struct wiphy *wiphy,
@@ -2307,7 +2309,7 @@ void sprdwl_setup_wiphy(struct wiphy *wiphy, struct sprdwl_priv *priv)
 
 	if (priv->fw_std & SPRDWL_STD_11E) {
 		pr_info("\tIEEE802.11e supported\n");
-		wiphy->features |= NL80211_FEATURE_SUPPORTS_WMM_ADMISSION;
+		/* NL80211_FEATURE_SUPPORTS_WMM_ADMISSION: 3.11+ */
 	}
 
 	if (priv->fw_std & SPRDWL_STD_11K)
@@ -2372,7 +2374,7 @@ void sprdwl_setup_wiphy(struct wiphy *wiphy, struct sprdwl_priv *priv)
 		pr_info("\tTDLS supported\n");
 		wiphy->flags |= WIPHY_FLAG_SUPPORTS_TDLS;
 		wiphy->flags |= WIPHY_FLAG_TDLS_EXTERNAL_SETUP;
-		wiphy->features |= NL80211_FEATURE_TDLS_CHANNEL_SWITCH;
+		/* NL80211_FEATURE_TDLS_CHANNEL_SWITCH: 3.11+ */
 	}
 }
 

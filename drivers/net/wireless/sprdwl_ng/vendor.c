@@ -18,6 +18,7 @@
 #include "cmdevt.h"
 #include "vendor.h"
 
+#if 0 /* 3.14+ cfg80211 vendor API: not available in this kernel */
 static const u8 *wpa_scan_get_ie(u8 *res, u8 ie_len, u8 ie)
 {
 	const u8 *end, *pos;
@@ -858,5 +859,39 @@ int sprdwl_vendor_deinit(struct wiphy *wiphy)
 	wiphy->vendor_commands = NULL;
 	wiphy->n_vendor_commands = 0;
 	kfree(priv->gscan_res);
+	return 0;
+}
+
+#endif
+
+int sprdwl_vendor_init(struct wiphy *wiphy)
+{
+	return 0;
+}
+
+int sprdwl_vendor_deinit(struct wiphy *wiphy)
+{
+	return 0;
+}
+
+/* --- 3.10 port: gscan/PNO reporting must use cfg80211_sched_scan_results() --- */
+void sprdwl_report_gscan_result(struct sprdwl_vif *vif,
+				u32 report_event, u8 bucketid,
+				u16 chan, s16 rssi, const u8 *buf, u16 len)
+{
+}
+
+int sprdwl_gscan_done(struct sprdwl_vif *vif, u8 bucketid)
+{
+	return 0;
+}
+
+int sprdwl_buffer_full_event(struct sprdwl_vif *vif)
+{
+	return 0;
+}
+
+int sprdwl_available_event(struct sprdwl_vif *vif)
+{
 	return 0;
 }
