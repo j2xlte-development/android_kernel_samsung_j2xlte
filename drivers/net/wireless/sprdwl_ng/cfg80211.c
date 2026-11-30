@@ -159,7 +159,7 @@ static const u32 sprdwl_cipher_suites[] = {
 	WLAN_CIPHER_SUITE_SMS4,
 	/* required by ieee802.11w */
 	WLAN_CIPHER_SUITE_AES_CMAC,
-	WLAN_CIPHER_SUITE_PMK,
+	SPRDWL_CIPHER_SUITE_PMK,
 };
 
 /* Supported mgmt frame types to be advertised to cfg80211 */
@@ -452,10 +452,10 @@ static inline u8 sprdwl_parse_akm(u32 akm)
 	case WLAN_AKM_SUITE_FT_8021X:
 		ret = SPRDWL_AKM_SUITE_FT_8021X;
 		break;
-	case WLAN_AKM_SUITE_WAPI_PSK:
+	case SPRDWL_AKM_SUITE_WAPI_PSK_OUI:
 		ret = SPRDWL_AKM_SUITE_WAPI_PSK;
 		break;
-	case WLAN_AKM_SUITE_WAPI_CERT:
+	case SPRDWL_AKM_SUITE_WAPI_CERT_OUI:
 		ret = SPRDWL_AKM_SUITE_WAPI_CERT;
 		break;
 	case WLAN_AKM_SUITE_PSK_SHA256:
@@ -547,7 +547,7 @@ static int sprdwl_cfg80211_add_key(struct wiphy *wiphy, struct net_device *ndev,
 	memcpy(vif->key[pairwise][key_index], params->key, params->key_len);
 
 	/* PMK is for Roaming offload */
-	if (params->cipher == WLAN_CIPHER_SUITE_PMK)
+	if (params->cipher == SPRDWL_CIPHER_SUITE_PMK)
 		return sprdwl_set_roam_offload(vif->priv, vif->mode,
 					       SPRDWL_ROAM_OFFLOAD_SET_PMK,
 					       params->key, params->key_len);
@@ -1979,6 +1979,7 @@ static int sprdwl_cfg80211_tdls_oper(struct wiphy *wiphy,
 	return sprdwl_tdls_oper(vif->priv, vif->mode, peer, oper);
 }
 
+#if 0 /* 3.14+ cfg80211 ops: no tdls channel switch in the 3.10 API */
 static int sprdwl_cfg80211_tdls_chan_switch(struct wiphy *wiphy,
 					    struct net_device *ndev,
 					    const u8 *addr, u8 oper_class,
@@ -2004,6 +2005,8 @@ static void sprdwl_cfg80211_tdls_cancel_chan_switch(struct wiphy *wiphy,
 	netdev_info(ndev, "%s\n", __func__);
 	sprdwl_cancel_tdls_channel_switch(vif->priv, vif->mode, addr);
 }
+
+#endif
 
 void sprdwl_report_tdls(struct sprdwl_vif *vif, const u8 *peer,
 			u8 oper, u16 reason_code)
@@ -2046,6 +2049,7 @@ int sprdwl_cfg80211_update_ft_ies(struct wiphy *wiphy, struct net_device *ndev,
 				       ftie->ie, ftie->ie_len);
 }
 
+#if 0 /* 3.11+ cfg80211 ops: no qos_map/tx_ts admission in the 3.10 API */
 static int sprdwl_cfg80211_set_qos_map(struct wiphy *wiphy,
 				       struct net_device *ndev,
 				       struct cfg80211_qos_map *qos_map)
@@ -2080,6 +2084,8 @@ static int sprdwl_cfg80211_del_tx_ts(struct wiphy *wiphy,
 
 	return sprdwl_del_tx_ts(vif->priv, vif->mode, tsid, peer);
 }
+
+#endif
 
 static int sprdwl_cfg80211_set_mac_acl(struct wiphy *wiphy,
 				       struct net_device *ndev,

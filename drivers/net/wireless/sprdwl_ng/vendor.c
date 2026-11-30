@@ -874,18 +874,26 @@ int sprdwl_vendor_deinit(struct wiphy *wiphy)
 	return 0;
 }
 
-/* --- 3.10 port: gscan/PNO reporting must use cfg80211_sched_scan_results() --- */
+/*
+ * 3.10 has no vendor scan events.  Feed the scheduled-scan (PNO) results
+ * through the normal cfg80211 path instead, which is what
+ * cfg80211_sched_scan_results() and the scan-result reporting expect.
+ */
 void sprdwl_report_gscan_result(struct sprdwl_vif *vif,
 				u32 report_event, u8 bucketid,
 				u16 chan, s16 rssi, const u8 *buf, u16 len)
 {
+	sprdwl_report_scan_result(vif, chan, rssi, (u8 *)buf, len);
 }
 
 int sprdwl_gscan_done(struct sprdwl_vif *vif, u8 bucketid)
 {
+	sprdwl_sched_scan_done(vif, false);
+
 	return 0;
 }
 
+/* No 3.10 equivalent: the firmware bucket/limit notifications. */
 int sprdwl_buffer_full_event(struct sprdwl_vif *vif)
 {
 	return 0;
