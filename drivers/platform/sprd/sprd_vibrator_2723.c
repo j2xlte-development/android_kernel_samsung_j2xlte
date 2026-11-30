@@ -101,7 +101,7 @@ static int vibrator_get_time(struct timed_output_dev *dev)
 
 	if (hrtimer_active(&vibe_timer)) {
 		re = hrtimer_get_remaining(&vibe_timer);
-		return ktime_to_ns(re);
+		return ktime_to_ms(re);
 	} else
 		return 0;
 }

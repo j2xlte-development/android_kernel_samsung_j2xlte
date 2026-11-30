@@ -287,16 +287,12 @@ static void __init sc8830_init_machine(void)
 #ifndef CONFIG_MACH_SPX35LFPGA
 	sci_regulator_init();
 #endif
-	of_sprd_default_bus_lookup[0].phys_addr = 0x20300000;
-	of_sprd_default_bus_lookup[1].phys_addr = 0x20400000;
-	of_sprd_default_bus_lookup[2].phys_addr = 0x20500000;
-	of_sprd_default_bus_lookup[3].phys_addr = 0x20600000;
 	of_platform_populate(NULL, of_sprd_default_bus_match_table, of_sprd_default_bus_lookup, NULL);
 	sec_class = class_create(THIS_MODULE, "sec");
 	if (IS_ERR(sec_class)) {
 		pr_err("Failed to create class(sec)!\n");
 		printk("Failed create class \n");
-		return PTR_ERR(sec_class);
+		return;
 	}
 }
 #ifdef CONFIG_OF

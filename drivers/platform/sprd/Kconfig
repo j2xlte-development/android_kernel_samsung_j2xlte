@@ -99,11 +99,6 @@ config SPRD_ION_OVERLAY_SIZE
         default 1
 	depends on ION
 
-config SPRD_VIBRATOR_2723
-        bool "vibrator for sprd_vibrator_2723"
-        select ANDROID_TIMED_OUTPUT
-        default n
-
 config SPRD_VIBRATOR_2731
         bool "vibrator for sprd_vibrator_2731"
         select ANDROID_TIMED_OUTPUT
