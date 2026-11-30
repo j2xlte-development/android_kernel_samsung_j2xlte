@@ -22,11 +22,7 @@
 #include "msg.h"
 #include "txrx.h"
 
-#if defined(CONFIG_ARCH_SCX35LT8) || defined(CONFIG_ARCH_WHALE)
 #include <linux/gpio.h>
-#else
-#include <mach/gpio.h>
-#endif
 #include <linux/of.h>
 #include <linux/of_gpio.h>
 
