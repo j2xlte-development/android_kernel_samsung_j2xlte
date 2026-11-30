@@ -13,14 +13,25 @@ menuconfig MALI400
 choice
 	depends on MALI400
 	prompt "Select MALI VER"
-	default MALI_VER_R4P1
+	default MALI_VER_R5P0
+
+	config MALI_VER_R5P0
+	  bool "Mali400 Version R5P0 (matches vendor libGLES_mali.so)"
+	  help
+	    SPRD utgard DDK r5p0-01rel0, the release the vendor
+	    libGLES_mali.so in vendor/sprd was built against.
+
 	config MALI_VER_R4P1
 	  bool "Mali400 Version R4P1"
 	  help
-	    Choose this option to select DDK version.
+	    Older utgard DDK, does not match the r5p0 userspace.
+
+endchoice
+
+if MALI_VER_R5P0
+source "drivers/gpu/mali400/r5p0/Kconfig"
+endif
 
 if MALI_VER_R4P1
 source "drivers/gpu/mali400/r4p1/Kconfig"
 endif
-
-endchoice
