@@ -114,9 +114,11 @@ int32_t isp_cfg_param(void  *param, struct isp_k_private *isp_private)
 		ret = isp_k_cfg_ygamma(&isp_param, isp_private);
 	} else if (ISP_BLOCK_AWB == isp_param.sub_block) {
 		ret = isp_k_cfg_awb(&isp_param, isp_private);
-	} else if(ISP_BLOCK_BINNING4AWB == isp_param.sub_block){
+	} else if (ISP_BLOCK_BINNING4AWB == isp_param.sub_block) {
 		ret = isp_k_cfg_binning(&isp_param, isp_private);
-	} else if(ISP_BLOCK_NLM == isp_param.sub_block){
+	} else if (ISP_BLOCK_BUFQUEUE == isp_param.sub_block) {
+		ret = isp_k_cfg_buf_queue(&isp_param, isp_private);
+	} else if (ISP_BLOCK_NLM == isp_param.sub_block) {
 		ret = isp_k_cfg_nlm(&isp_param, isp_private);
 	} else {
 		cnt = sizeof(isp_cfg_fun_tab) / sizeof(isp_cfg_fun_tab[0]);

@@ -15,6 +15,7 @@
 #include <linux/sprd_mm.h>
 #include <video/sprd_isp.h>
 #include <linux/vmalloc.h>
+#include <soc/sprd/arch_misc.h>
 #include "isp_reg.h"
 #include "isp_drv.h"
 
@@ -139,13 +140,13 @@ static int32_t isp_k_nlm_block(struct isp_io_param *param,
 
 	REG_MWR(ISP_NLM_ADD_BACK, 0x7F, nlm_info.addback);
 
-#if defined(CONFIG_ARCH_SCX30G3)
-	REG_MWR(ISP_NLM_ADD_BACK_NEW0, 0x7F, nlm_info.addback);
-	REG_MWR(ISP_NLM_ADD_BACK_NEW0, (0x7F << 8), (nlm_info.addback << 8));
-	REG_MWR(ISP_NLM_ADD_BACK_NEW0, (0x7F << 16), (nlm_info.addback << 16));
-	REG_MWR(ISP_NLM_ADD_BACK_NEW0, (0x7F << 24), (nlm_info.addback << 24));
-	REG_MWR(ISP_NLM_ADD_BACK_NEW1, 0x7F, nlm_info.addback);
-#endif
+	if (soc_is_scx9832a_v0() || soc_is_scx30g3_v0()) {
+		REG_MWR(ISP_NLM_ADD_BACK_NEW0, 0x7F, nlm_info.addback);
+		REG_MWR(ISP_NLM_ADD_BACK_NEW0, (0x7F << 8), (nlm_info.addback << 8));
+		REG_MWR(ISP_NLM_ADD_BACK_NEW0, (0x7F << 16), (nlm_info.addback << 16));
+		REG_MWR(ISP_NLM_ADD_BACK_NEW0, (0x7F << 24), (nlm_info.addback << 24));
+		REG_MWR(ISP_NLM_ADD_BACK_NEW1, 0x7F, nlm_info.addback);
+	}
 
 	REG_MWR(ISP_NLM_ADD_BACK, BIT_7, nlm_info.opt_mode << 7);
 
@@ -232,7 +233,7 @@ int32_t isp_k_cfg_nlm(struct isp_io_param *param,
 		ret = isp_k_nlm_block(param, isp_private);
 		break;
 	case ISP_PRO_IVST_BLOCK:
-		ret = isp_k_ivst_block(param);;
+		ret = isp_k_ivst_block(param);
 		break;
 	default:
 		printk("isp_k_cfg_nlm: fail cmd id:%d, not supported.\n", param->property);

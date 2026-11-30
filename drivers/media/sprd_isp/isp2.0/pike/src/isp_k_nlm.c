@@ -55,43 +55,50 @@ static int32_t isp_k_nlm_block(struct isp_io_param *param,
 	if (isp_private->is_vst_ivst_update) {
 		isp_private->is_vst_ivst_update = 0;
 
-	buff0 = vzalloc(nlm_info.vst_len);
-	if (NULL == buff0) {
-		printk("isp_k_nlm_block:vst kmalloc error\n");
-		return -1;
-	}
+		buff0 = vzalloc(nlm_info.vst_len);
+		if (NULL == buff0) {
+			printk("isp_k_nlm_block:vst kmalloc error\n");
+			return -1;
+		}
 
-	buff1 = vzalloc(nlm_info.ivst_len);
-	if (NULL == buff1) {
-		printk("isp_k_nlm_block:ivst kmalloc error\n");
-		vfree(buff0);
-		return -1;
-	}
-
-#ifdef CONFIG_64BIT
-	vst_addr = (void*)(((unsigned long)nlm_info.vst_addr[1] << 32) | nlm_info.vst_addr[0]);
-#else
-	vst_addr = (void*)(nlm_info.vst_addr[0]);
-#endif
-	ret = copy_from_user((void *)buff0, vst_addr, nlm_info.vst_len);
-	if (0 != ret) {
-		printk("isp_k_nlm_block: vst copy error, ret=0x%x\n", (uint32_t)ret);
-		vfree(buff0);
-		vfree(buff1);
-		return -1;
-	}
+		buff1 = vzalloc(nlm_info.ivst_len);
+		if (NULL == buff1) {
+			printk("isp_k_nlm_block:ivst kmalloc error\n");
+			vfree(buff0);
+			return -1;
+		}
 
 #ifdef CONFIG_64BIT
-	ivst_addr = (void*)(((unsigned long)nlm_info.ivst_addr[1] << 32) | nlm_info.ivst_addr[0]);
+		vst_addr = (void*)(((unsigned long)nlm_info.vst_addr[1] << 32) | nlm_info.vst_addr[0]);
 #else
-	ivst_addr = (void*)(nlm_info.ivst_addr[0]);
+		vst_addr = (void*)(nlm_info.vst_addr[0]);
 #endif
-	ret = copy_from_user((void *)buff1, ivst_addr, nlm_info.ivst_len);
-	if (0 != ret) {
-		printk("isp_k_nlm_block: ivst copy error, ret=0x%x\n", (uint32_t)ret);
+		ret = copy_from_user((void *)buff0, vst_addr, nlm_info.vst_len);
+		if (0 != ret) {
+			printk("isp_k_nlm_block: vst copy error, ret=0x%x\n", (uint32_t)ret);
+			vfree(buff0);
+			vfree(buff1);
+			return -1;
+		}
+
+#ifdef CONFIG_64BIT
+		ivst_addr = (void*)(((unsigned long)nlm_info.ivst_addr[1] << 32) | nlm_info.ivst_addr[0]);
+#else
+		ivst_addr = (void*)(nlm_info.ivst_addr[0]);
+#endif
+		ret = copy_from_user((void *)buff1, ivst_addr, nlm_info.ivst_len);
+		if (0 != ret) {
+			printk("isp_k_nlm_block: ivst copy error, ret=0x%x\n", (uint32_t)ret);
+			vfree(buff0);
+			vfree(buff1);
+			return -1;
+		}
+
+		memcpy((void *)ISP_VST_BUF0_CH0, buff0, ISP_VST_IVST_NUM * sizeof(uint32_t));
+		memcpy((void *)ISP_IVST_BUF0_CH0, buff1, ISP_VST_IVST_NUM * sizeof(uint32_t));
+
 		vfree(buff0);
 		vfree(buff1);
-		return -1;
 	}
 
 		memcpy((void *)ISP_VST_BUF0_CH0, buff0, ISP_VST_IVST_NUM * sizeof(uint32_t));

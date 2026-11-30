@@ -63,5 +63,6 @@ int32_t isp_k_cfg_fetch(struct isp_io_param *param);
 int32_t isp_k_cfg_store(struct isp_io_param *param);
 int32_t isp_k_cfg_dispatch(struct isp_io_param *param);
 int32_t isp_k_cfg_arbiter(struct isp_io_param *param);
+int32_t isp_k_cfg_buf_queue(struct isp_io_param *param, struct isp_k_private *isp_private);
 int32_t isp_k_cfg_common(struct isp_io_param *param);
 int32_t isp_k_cfg_raw_sizer(struct isp_io_param *param);
