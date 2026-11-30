@@ -1208,6 +1208,17 @@ out_error:
 	return ret;
 }
 
+/*
+ * Compatibility helper for Samsung's zram-aware lowmemorykiller. The old
+ * staging driver exposed this; the promoted driver has no equivalent, so
+ * report "no data" (-1) and let the caller fall back to plain LMK policy.
+ */
+ssize_t zram_mem_free_percent(void)
+{
+	return -1;
+}
+EXPORT_SYMBOL(zram_mem_free_percent);
+
 static void __exit zram_exit(void)
 {
 	destroy_devices(num_devices);
