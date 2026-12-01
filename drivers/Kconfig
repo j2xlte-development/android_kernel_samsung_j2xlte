@@ -184,5 +184,7 @@ source "drivers/gator/Kconfig"
 
 source "drivers/cpuhotplug/Kconfig"
 
+source "drivers/gpu/mali400/Kconfig"
+
 source "drivers/tee/Kconfig"
 endmenu

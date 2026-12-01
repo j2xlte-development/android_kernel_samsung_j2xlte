@@ -1,0 +1,15 @@
+menuconfig MALI400
+	tristate "Mali-300/400/450/470 support"
+	depends on ARM || ARM64
+	select DMA_SHARED_BUFFER
+	default y
+	---help---
+	  This enables support for the ARM Mali-300, Mali-400, Mali-450,
+	  and Mali-470 GPUs.
+
+	  To compile this driver as a module, choose M here: the module will be
+	  called mali.
+
+if MALI400
+source "drivers/gpu/mali400/r6p0/Kconfig"
+endif
