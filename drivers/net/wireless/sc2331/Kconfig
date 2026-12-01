@@ -1,0 +1,8 @@
+config SC2331
+	tristate "SPRDWL Wireless Network Support"
+	depends on CFG80211 && SDIODEV
+	select SC2331_MEM_ALLOC
+	---help---
+	  Say M to build the Spreadtrum SC2331 Wireless Network Adapter
+	  driver (sprdwl.ko) for SC88xx/SCX35L devices.
+
