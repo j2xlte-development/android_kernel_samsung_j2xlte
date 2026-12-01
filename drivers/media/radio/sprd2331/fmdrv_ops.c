@@ -50,12 +50,17 @@ long fm_ioctl(struct file *filep, unsigned int cmd, unsigned long arg)
 	void __user *argp = (void __user *)arg;
 	long ret = 0;
 	u32 iarg = 0;
+	u16 sarg = 0;
 	/*fm_pr("FM_IOCTL cmd: 0x%x.", cmd);*/
 
 	switch (cmd) {
 	case FM_IOCTL_POWERUP:
 		fm_pr("----power up----");
-		fm_powerup(argp);
+		ret = fm_powerup(argp);
+		if (ret) {
+			fm_pr("fm ioctl power up failed!\n");
+			break;
+		}
 		ret = fm_tune(argp);
 		break;
 
@@ -106,8 +111,8 @@ long fm_ioctl(struct file *filep, unsigned int cmd, unsigned long arg)
 
 	case FM_IOCTL_GETCHIPID:
 		fm_pr("----GETCHIPID----");
-		iarg = 0x2341;
-		if (copy_to_user(argp, &iarg, sizeof(iarg)))
+		sarg = 0x2341;
+		if (copy_to_user(argp, &sarg, sizeof(sarg)))
 			ret = -EFAULT;
 		else
 			ret = 0;
@@ -155,12 +160,12 @@ long fm_ioctl(struct file *filep, unsigned int cmd, unsigned long arg)
 	case FM_IOCTL_RDS_SUPPORT:
 		fm_pr("----RDS_SUPPORT----");
 		ret = 0;
-		if (copy_from_user(&iarg, arg, sizeof(iarg))) {
+		if (copy_from_user(&iarg, argp, sizeof(iarg))) {
 			fm_pr("fm RDS support 's ret value is -eFAULT\n");
 			return -EFAULT;
 		}
 		iarg = 1;
-		if (copy_to_user(arg, &iarg, sizeof(iarg)))
+		if (copy_to_user(argp, &iarg, sizeof(iarg)))
 			ret = -EFAULT;
 		break;
 
