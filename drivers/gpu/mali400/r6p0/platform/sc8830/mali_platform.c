@@ -285,26 +285,38 @@ int mali_platform_device_init(struct platform_device *pdev)
 	struct device_node *np;
 	int clk_cnt;
 
-	np = of_find_matching_node(NULL, base_dt_ids);
+	np = (pdev && pdev->dev.of_node) ? pdev->dev.of_node : of_find_matching_node(NULL, base_dt_ids);
 	if (!np) {
 		return err;
 	}
 
 	gpu_dfs_ctx.gpu_clock_i = of_clk_get(np, 0);
 	gpu_dfs_ctx.gpu_clock = of_clk_get(np, 1);
-	MALI_DEBUG_ASSERT(gpu_dfs_ctx.gpu_clock_i);
-	MALI_DEBUG_ASSERT(gpu_dfs_ctx.gpu_clock);
+	if (IS_ERR(gpu_dfs_ctx.gpu_clock_i) || IS_ERR(gpu_dfs_ctx.gpu_clock)) {
+		pr_err("%s: failed to get gpu clocks\n", __func__);
+		return err;
+	}
 
 	clk_cnt = of_property_count_strings(np, "clock-names");
+	if (clk_cnt <= 2) {
+		pr_err("%s: invalid clock-names count %d\n", __func__, clk_cnt);
+		return err;
+	}
 	gpu_dfs_ctx.gpu_clk_num = clk_cnt - 2;
 	gpu_dfs_ctx.gpu_clk_src = vmalloc(sizeof(struct clk*) * gpu_dfs_ctx.gpu_clk_num);
-	MALI_DEBUG_ASSERT(gpu_dfs_ctx.gpu_clk_src);
+	if (!gpu_dfs_ctx.gpu_clk_src)
+		return -ENOMEM;
 
 	for (i = 0; i < gpu_dfs_ctx.gpu_clk_num; i++) {
 		const char *clk_name;
 		of_property_read_string_index(np, "clock-names", i+2, &clk_name);
 		gpu_dfs_ctx.gpu_clk_src[i] = of_clk_get_by_name(np, clk_name);
-		MALI_DEBUG_ASSERT(gpu_dfs_ctx.gpu_clk_src[i]);
+		if (IS_ERR(gpu_dfs_ctx.gpu_clk_src[i])) {
+			pr_err("%s: failed to get clock %s\n", __func__, clk_name);
+			vfree(gpu_dfs_ctx.gpu_clk_src);
+			gpu_dfs_ctx.gpu_clk_src = NULL;
+			return err;
+		}
 	}
 
 #ifdef GPU_OVER_FREQ_512M
@@ -568,7 +580,7 @@ static void gpu_set_freq(bool is_rate_notify, bool is_clk_change)
 	{
 		int max_index = -1, min_index = -1;
 
-		MALI_DEBUG_PRINT(3,("GPU_DFS gpu_boost_level:%d gpu_boost_sf_level:%d\n",gpu_boost_sf_level));
+		MALI_DEBUG_PRINT(3,("GPU_DFS gpu_boost_level:%d gpu_boost_sf_level:%d\n", gpu_boost_level, gpu_boost_sf_level));
 
 		switch(gpu_boost_level)
 		{
