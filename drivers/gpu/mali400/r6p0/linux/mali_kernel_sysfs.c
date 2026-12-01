@@ -1192,6 +1192,69 @@ static const struct file_operations timeline_dump_fops = {
 };
 #endif
 
+#if defined(CONFIG_PM) && !defined(MODULE)
+extern struct kobject *power_kobj;
+extern int gpu_freq_min_limit;
+extern int gpu_freq_max_limit;
+extern char *gpu_freq_list;
+
+static ssize_t gpufreq_min_limit_show(struct device *dev, struct device_attribute *attr, char *buf)
+{
+	return sprintf(buf, "%d\n", gpu_freq_min_limit);
+}
+
+static ssize_t gpufreq_max_limit_show(struct device *dev, struct device_attribute *attr, char *buf)
+{
+	return sprintf(buf, "%d\n", gpu_freq_max_limit);
+}
+
+static ssize_t gpufreq_min_limit_store(struct device *dev, struct device_attribute *attr, const char *buf, size_t count)
+{
+	int value = 0;
+
+	if (kstrtos32(buf, 0, &value))
+		return -EINVAL;
+
+	gpu_freq_min_limit = value;
+	MALI_DEBUG_PRINT(3, ("set gpufreq_min_limit:%d\n", gpu_freq_min_limit));
+	return count;
+}
+
+static ssize_t gpufreq_max_limit_store(struct device *dev, struct device_attribute *attr, const char *buf, size_t count)
+{
+	int value = 0;
+
+	if (kstrtos32(buf, 0, &value))
+		return -EINVAL;
+
+	gpu_freq_max_limit = value;
+	MALI_DEBUG_PRINT(3, ("set gpufreq_max_limit:%d\n", gpu_freq_max_limit));
+	return count;
+}
+
+static ssize_t gpufreq_table_show(struct device *dev, struct device_attribute *attr, char *buf)
+{
+	return sprintf(buf, "%s", gpu_freq_list ? gpu_freq_list : "");
+}
+
+static DEVICE_ATTR(gpufreq_min_limit, S_IWUGO | S_IRUGO, gpufreq_min_limit_show, gpufreq_min_limit_store);
+static DEVICE_ATTR(gpufreq_max_limit, S_IWUGO | S_IRUGO, gpufreq_max_limit_show, gpufreq_max_limit_store);
+static DEVICE_ATTR(gpufreq_table, S_IRUGO, gpufreq_table_show, NULL);
+
+static struct attribute *mali_power_attrs[] = {
+	&dev_attr_gpufreq_min_limit.attr,
+	&dev_attr_gpufreq_max_limit.attr,
+	&dev_attr_gpufreq_table.attr,
+	NULL,
+};
+
+static struct attribute_group mali_power_attr_group = {
+	.attrs = mali_power_attrs,
+};
+
+static bool mali_power_sysfs_created;
+#endif
+
 int mali_sysfs_register(const char *mali_dev_name)
 {
 	mali_debugfs_dir = debugfs_create_dir(mali_dev_name, NULL);
@@ -1301,6 +1364,7 @@ int mali_sysfs_register(const char *mali_dev_name)
 			}
 
 			debugfs_create_file("gpu_memory", 0444, mali_debugfs_dir, NULL, &memory_usage_fops);
+			debugfs_create_file("memory_usage", 0444, mali_debugfs_dir, NULL, &memory_usage_fops);
 
 			debugfs_create_file("utilization_gp_pp", 0400, mali_debugfs_dir, NULL, &utilization_gp_pp_fops);
 			debugfs_create_file("utilization_gp", 0400, mali_debugfs_dir, NULL, &utilization_gp_fops);
@@ -1381,12 +1445,27 @@ int mali_sysfs_register(const char *mali_dev_name)
 		}
 	}
 
+#if defined(CONFIG_PM) && !defined(MODULE)
+	if (power_kobj && !mali_power_sysfs_created) {
+		if (sysfs_create_group(power_kobj, &mali_power_attr_group) == 0)
+			mali_power_sysfs_created = true;
+		else
+			MALI_DEBUG_PRINT(2, ("Failed to create /sys/power/gpufreq_* sysfs entries\n"));
+	}
+#endif
+
 	/* Success! */
 	return 0;
 }
 
 int mali_sysfs_unregister(void)
 {
+#if defined(CONFIG_PM) && !defined(MODULE)
+	if (power_kobj && mali_power_sysfs_created) {
+		sysfs_remove_group(power_kobj, &mali_power_attr_group);
+		mali_power_sysfs_created = false;
+	}
+#endif
 	if (NULL != mali_debugfs_dir) {
 		debugfs_remove_recursive(mali_debugfs_dir);
 	}

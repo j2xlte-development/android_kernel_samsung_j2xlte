@@ -77,18 +77,22 @@ MODULE_PARM_DESC(mali_debug_level, "Higher number, more dmesg output");
 int gpu_freq_cur = 0;
 module_param(gpu_freq_cur, int, S_IRUSR | S_IRGRP | S_IROTH); /* r-r-r-- */
 MODULE_PARM_DESC(gpu_freq_cur, "GPU gpu_freq_cur");
+module_param_named(gpu_cur_freq, gpu_freq_cur, int, S_IRUSR | S_IRGRP | S_IROTH);
 
 int gpu_freq_min_limit = -1;
 module_param(gpu_freq_min_limit, int, S_IRUSR | S_IWUSR | S_IWGRP | S_IRGRP | S_IROTH); /* rw-rw-r-- */
 MODULE_PARM_DESC(gpu_freq_min_limit, "GPU min_freq limit");
+module_param_named(gpufreq_min_limit, gpu_freq_min_limit, int, S_IRUSR | S_IWUSR | S_IWGRP | S_IRGRP | S_IROTH);
 
 int gpu_freq_max_limit = -1;
 module_param(gpu_freq_max_limit, int, S_IRUSR | S_IWUSR | S_IWGRP | S_IRGRP | S_IROTH); /* rw-rw-r-- */
 MODULE_PARM_DESC(gpu_freq_max_limit, "GPU max_freq limit");
+module_param_named(gpufreq_max_limit, gpu_freq_max_limit, int, S_IRUSR | S_IWUSR | S_IWGRP | S_IRGRP | S_IROTH);
 
 char* gpu_freq_list = NULL;
 module_param(gpu_freq_list, charp,S_IRUSR | S_IRGRP | S_IROTH ); /* r-r-r-- */
 MODULE_PARM_DESC(gpu_freq_list, "GPU freq_list");
+module_param_named(gpufreq_table, gpu_freq_list, charp, S_IRUSR | S_IRGRP | S_IROTH);
 
 int gpu_boost_level=0;
 module_param(gpu_boost_level, int, S_IRUSR | S_IRGRP | S_IROTH); /* r-r-r-- */
